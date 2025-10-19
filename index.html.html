@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What's Your Midlife Metabolism Type?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question h2 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 25px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #e8edff;
+        }
+
+        .option-label {
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .option-desc {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-back {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-back:hover {
+            background: #d0d0d0;
+        }
+
+        .email-form {
+            display: none;
+        }
+
+        .email-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        input[type="email"],
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .result.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-type {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .result-type h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .result-content h3 {
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .result-content p, .result-content ul {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .result-content ul {
+            margin-left: 20px;
+        }
+
+        .timeline {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .timeline h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .week-block {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .week-block strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>What's Your Midlife Metabolism Type?</h1>
+        <p class="subtitle">Discover which area to focus on first in your metabolism transformation</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="question active" data-question="1">
+            <h2>How would you describe your current protein intake?</h2>
+            <div class="options">
+                <div class="option" data-value="protein">
+                    <span class="option-label">Inconsistent or low</span>
+                    <span class="option-desc">I rarely track it and probably don't get enough</span>
+                </div>
+                <div class="option" data-value="moderate">
+                    <span class="option-label">Moderate but not strategic</span>
+                    <span class="option-desc">I eat some protein but not at every meal</span>
+                </div>
+                <div class="option" data-value="fiber">
+                    <span class="option-label">Good protein, lacking fiber</span>
+                    <span class="option-desc">I eat enough protein but struggle with fiber-rich foods</span>
+                </div>
+                <div class="option" data-value="good">
+                    <span class="option-label">Pretty solid on both</span>
+                    <span class="option-desc">I'm eating enough protein and fiber regularly</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="question" data-question="2">
+            <h2>What's your biggest challenge with daily habits?</h2>
+            <div class="options">
+                <div class="option" data-value="hydration">
+                    <span class="option-label">Staying hydrated</span>
+                    <span class="option-desc">I forget to drink water throughout the day</span>
+                </div>
+                <div class="option" data-value="meal-prep">
+                    <span class="option-label">Meal planning and prep</span>
+                    <span class="option-desc">I'm always scrambling for what to eat</span>
+                </div>
+                <div class="option" data-value="sleep">
+                    <span class="option-label">Getting quality sleep</span>
+                    <span class="option-desc">I'm not sleeping well or long enough</span>
+                </div>
+                <div class="option" data-value="stress">
+                    <span class="option-label">Managing stress</span>
+                    <span class="option-desc">I'm constantly overwhelmed and can't relax</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="question" data-question="3">
+            <h2>How do you feel most days energy-wise?</h2>
+            <div class="options">
+                <div class="option" data-value="sleep">
+                    <span class="option-label">Exhausted and foggy</span>
+                    <span class="option-desc">Constantly tired no matter how much I rest</span>
+                </div>
+                <div class="option" data-value="protein">
+                    <span class="option-label">Energy crashes after meals</span>
+                    <span class="option-desc">I get hungry quickly and have blood sugar swings</span>
+                </div>
+                <div class="option" data-value="stress">
+                    <span class="option-label">Wired but tired</span>
+                    <span class="option-desc">Anxious energy but depleted underneath</span>
+                </div>
+                <div class="option" data-value="strength">
+                    <span class="option-label">Weak and unmotivated</span>
+                    <span class="option-desc">I feel physically weak and avoid movement</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="question" data-question="4">
+            <h2>Which best describes your current exercise routine?</h2>
+            <div class="options">
+                <div class="option" data-value="strength">
+                    <span class="option-label">Little to no strength training</span>
+                    <span class="option-desc">I mostly do cardio or don't exercise regularly</span>
+                </div>
+                <div class="option" data-value="moderate">
+                    <span class="option-label">Some strength training</span>
+                    <span class="option-desc">1-2 times per week but not consistent</span>
+                </div>
+                <div class="option" data-value="stress">
+                    <span class="option-label">Over-exercising</span>
+                    <span class="option-desc">I work out a lot but see no results</span>
+                </div>
+                <div class="option" data-value="sleep">
+                    <span class="option-label">Too tired to exercise</span>
+                    <span class="option-desc">I don't have the energy for workouts</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="question" data-question="5">
+            <h2>What's your biggest frustration with your current health?</h2>
+            <div class="options">
+                <div class="option" data-value="protein">
+                    <span class="option-label">Always hungry and craving sugar</span>
+                    <span class="option-desc">I can't seem to feel satisfied after meals</span>
+                </div>
+                <div class="option" data-value="fiber">
+                    <span class="option-label">Digestive issues and bloating</span>
+                    <span class="option-desc">My gut health seems off</span>
+                </div>
+                <div class="option" data-value="stress">
+                    <span class="option-label">Belly fat that won't budge</span>
+                    <span class="option-desc">Weight concentrating around my middle</span>
+                </div>
+                <div class="option" data-value="strength">
+                    <span class="option-label">Losing muscle and feeling weak</span>
+                    <span class="option-desc">I'm getting softer despite trying</span>
+                </div>
+            </div>
+        </div>
+
+      <form class="email-form" action="https://formspree.io/f/meorlpbv" method="POST">
+    <h2>Get Your Personalized 12-Week Plan!</h2>
+    <p style="color: #666; margin-bottom: 20px;">Enter your details to receive your customized metabolism transformation roadmap.</p>
+
+    <input type="text" name="firstName" id="firstName" placeholder="First Name" required>
+    <input type="email" name="email" id="email" placeholder="Email Address" required>
+
+    <!-- Hidden field to send the quiz result -->
+    <input type="hidden" name="quizResult" id="quizResult">
+
+    <button class="btn-next" type="submit" id="submitBtn">Get My Custom Plan</button>
+</form>
+
+
+
+        <!-- Results -->
+        <div class="result">
+            <div class="result-type">
+                <h2 id="resultTitle"></h2>
+                <p id="resultSubtitle"></p>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+        </div>
+
+        <div class="buttons" id="navButtons">
+            <button class="btn-back" id="backBtn" style="display: none;">Back</button>
+            <button class="btn-next" id="nextBtn" disabled>Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = 5;
+        const answers = {};
+
+        const progressFill = document.getElementById('progressFill');
+        const backBtn = document.getElementById('backBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const navButtons = document.getElementById('navButtons');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function updateProgress() {
+            const progress = ((currentQuestion - 1) / totalQuestions) * 100;
+            progressFill.style.width = progress + '%';
+        }
+
+        function updateButtons() {
+            backBtn.style.display = currentQuestion > 1 ? 'block' : 'none';
+            nextBtn.disabled = !answers[currentQuestion];
+        }
+
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                const questionNum = parseInt(question.dataset.question);
+                
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                this.classList.add('selected');
+                answers[questionNum] = this.dataset.value;
+                updateButtons();
+            });
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (!answers[currentQuestion]) {
+                return;
+            }
+            
+            if (currentQuestion < totalQuestions) {
+                document.querySelector('.question.active').classList.remove('active');
+                currentQuestion++;
+                document.querySelector(`[data-question="${currentQuestion}"]`).classList.add('active');
+                updateProgress();
+                updateButtons();
+            } else {
+                document.querySelector('.question.active').classList.remove('active');
+                navButtons.style.display = 'none';
+                document.querySelector('.email-form').classList.add('active');
+            }
+        });
+
+        backBtn.addEventListener('click', function() {
+            if (currentQuestion > 1) {
+                document.querySelector('.question.active').classList.remove('active');
+                currentQuestion--;
+                document.querySelector(`[data-question="${currentQuestion}"]`).classList.add('active');
+                updateProgress();
+                updateButtons();
+            }
+        });
+submitBtn.addEventListener('click', function(e) {
+  e.preventDefault(); // stop normal form submission so we can process data first
+
+  const firstName = document.getElementById('firstName').value.trim();
+  const email = document.getElementById('email').value.trim();
+
+  if (!firstName || !email) {
+    alert('Please fill in all fields');
+    return;
+  }
+  if (!email.includes('@')) {
+    alert('Please enter a valid email address');
+    return;
+  }
+
+  // Calculate the result and include it in the form
+  const result = calculateResult();
+  document.getElementById('quizResult').value = result;
+
+  // Submit the form to Formspree
+  e.target.closest('form').submit();
+
+  // Show results on the page too
+  document.querySelector('.email-form').classList.remove('active');
+  document.querySelector('.progress-bar').style.display = 'none';
+  showResult(result, firstName);
+});
+
+        function calculateResult() {
+            const scores = { 
+                protein: 0, 
+                fiber: 0, 
+                hydration: 0, 
+                'meal-prep': 0, 
+                sleep: 0, 
+                stress: 0, 
+                strength: 0 
+            };
+            
+            Object.values(answers).forEach(answer => {
+                if (scores.hasOwnProperty(answer)) {
+                    scores[answer]++;
+                }
+            });
+            
+            const max = Math.max(...Object.values(scores));
+            const primary = Object.keys(scores).find(key => scores[key] === max);
+            
+            // Map to our 4 main result types
+            if (primary === 'protein' || primary === 'fiber') return 'nutrition';
+            if (primary === 'hydration' || primary === 'meal-prep') return 'foundation';
+            if (primary === 'sleep' || primary === 'stress') return 'recovery';
+            if (primary === 'strength') return 'strength';
+            
+            return 'nutrition'; // default
+        }
+
+        function showResult(type, name) {
+            const results = {
+                nutrition: {
+                    title: 'The Nutrition Rebuilder',
+                    subtitle: 'Start with protein and fiber fundamentals',
+                    content: `
+                        <h3>Perfect, ${name}!</h3>
+                        <p>Your quiz results show that rebuilding your nutritional foundation will give you the fastest metabolism boost. When you prioritize protein and fiber, everything else becomes easier!</p>
+                        
+                        <h3>Why This Matters:</h3>
+                        <p>In midlife, protein becomes your metabolism's best friend. Getting 1 gram per pound of body weight helps preserve muscle mass, keeps you satisfied, and stabilizes blood sugar. Fiber keeps your gut healthy, hormones balanced, and cravings in check.</p>
+                        
+                        <div class="timeline">
+                            <h4>Your 12-Week Transformation Roadmap:</h4>
+                            <div class="week-block">
+                                <strong>Weeks 1-2: Protein Power</strong><br>
+                                Master getting 1g protein per pound daily. Learn easy protein-rich meals and snacks.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 3-4: Fiber Focus</strong><br>
+                                Add 25-30g of fiber daily through vegetables, fruits, and whole grains.
+                            </div>
+                            <div class="week-block">
+                                <strong>Week 5: Hydration Habits</strong><br>
+                                Optimize water intake to support metabolism and reduce false hunger.
+                            </div>
+                            <div class="week-block">
+                                <strong>Week 6: Batch Cooking Mastery</strong><br>
+                                Create systems to prep protein and fiber-rich meals efficiently.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 7-8: Sleep Optimization</strong><br>
+                                Improve sleep quality to support hormone balance and recovery.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 9-10: Stress Management</strong><br>
+                                Reduce cortisol to stop belly fat storage and improve results.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 11-12: Strength Training</strong><br>
+                                Build metabolism-boosting muscle with strategic resistance training.
+                            </div>
+                        </div>
+                        
+                        <h3>Your Quick Wins:</h3>
+                        <ul>
+                            <li>Start every breakfast with 30g protein</li>
+                            <li>Add vegetables to every lunch and dinner</li>
+                            <li>Keep protein-rich snacks handy</li>
+                            <li>Track your protein for just 2 weeks to learn portions</li>
+                        </ul>
+                        
+                        <p><strong>Ready to transform your metabolism step by step?</strong> This proven system takes the guesswork out and gives you exactly what to focus on each week!</p>
+                    `
+                },
+                foundation: {
+                    title: 'The Foundation Builder',
+                    subtitle: 'Start with hydration and meal prep systems',
+                    content: `
+                        <h3>Great insights, ${name}!</h3>
+                        <p>You need to build strong daily systems first. Once you have hydration habits and meal prep down, the nutrition piece becomes so much easier!</p>
+                        
+                        <h3>Why This Matters:</h3>
+                        <p>You can't build on a shaky foundation. Many women try to overhaul everything at once and burn out. By mastering hydration and batch cooking first, you create sustainable systems that support all your other health goals.</p>
+                        
+                        <div class="timeline">
+                            <h4>Your 12-Week Transformation Roadmap:</h4>
+                            <div class="week-block">
+                                <strong>Week 1: Hydration Habits</strong><br>
+                                Build your water routine to support metabolism and reduce cravings.
+                            </div>
+                            <div class="week-block">
+                                <strong>Week 2: Batch Cooking Mastery</strong><br>
+                                Create simple systems to always have healthy options ready.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 3-4: Protein Power</strong><br>
+                                Now that prep is easy, focus on hitting 1g protein per pound daily.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 5-6: Fiber Focus</strong><br>
+                                Add 25-30g daily fiber with your meal prep system in place.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 7-8: Sleep Optimization</strong><br>
+                                Improve sleep quality to support hormone balance and recovery.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 9-10: Stress Management</strong><br>
+                                Add stress reduction techniques to stop cortisol-driven weight gain.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 11-12: Strength Training</strong><br>
+                                Build muscle to boost your metabolism long-term.
+                            </div>
+                        </div>
+                        
+                        <h3>Your Quick Wins:</h3>
+                        <ul>
+                            <li>Get a water bottle you love and keep it with you</li>
+                            <li>Choose one day for meal prep (Sunday works for most)</li>
+                            <li>Start with just 3 simple recipes on rotation</li>
+                            <li>Prep protein sources in bulk to grab and go</li>
+                        </ul>
+                        
+                        <p><strong>Ready to create effortless healthy habits?</strong> Let's build systems that make healthy eating automatic, not a daily struggle!</p>
+                    `
+                },
+                recovery: {
+                    title: 'The Recovery Focused',
+                    subtitle: 'Start with sleep and stress management',
+                    content: `
+                        <h3>This is important, ${name}!</h3>
+                        <p>Your body is in survival mode. No amount of perfect eating or exercise will work if you're not sleeping well and managing stress. Let's fix the foundation first.</p>
+                        
+                        <h3>Why This Matters:</h3>
+                        <p>Poor sleep and high stress spike cortisol, which drives belly fat storage and makes your body hold onto every calorie. When you prioritize recovery, your metabolism can finally function properly. Sleep is when your body repairs, balances hormones, and burns fat!</p>
+                        
+                        <div class="timeline">
+                            <h4>Your 12-Week Transformation Roadmap:</h4>
+                            <div class="week-block">
+                                <strong>Weeks 1-2: Sleep Optimization</strong><br>
+                                Create a sleep routine that supports hormone balance and recovery.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 3-4: Stress Management</strong><br>
+                                Learn to lower cortisol and shift out of survival mode.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 5-6: Protein Power</strong><br>
+                                Now that cortisol is lower, add protein to stabilize blood sugar.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 7-8: Fiber Focus</strong><br>
+                                Support gut health and hormone elimination with fiber.
+                            </div>
+                            <div class="week-block">
+                                <strong>Week 9: Hydration Habits</strong><br>
+                                Optimize hydration to support all your systems.
+                            </div>
+                            <div class="week-block">
+                                <strong>Week 10: Batch Cooking Mastery</strong><br>
+                                Make healthy eating effortless with meal prep.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 11-12: Strength Training</strong><br>
+                                Now you have the energy—build metabolism-boosting muscle.
+                            </div>
+                        </div>
+                        
+                        <h3>Your Quick Wins:</h3>
+                        <ul>
+                            <li>Set a consistent bedtime and wake time (even weekends)</li>
+                            <li>Add 10 minutes of morning sunlight exposure</li>
+                            <li>Practice 5 minutes of breathwork or meditation daily</li>
+                            <li>Cut caffeine after 2pm to improve sleep quality</li>
+                        </ul>
+                        
+                        <p><strong>Ready to break the exhaustion cycle?</strong> When you prioritize recovery, everything else falls into place naturally. Let's get your body out of survival mode!</p>
+                    `
+                },
+                strength: {
+                    title: 'The Strength Builder',
+                    subtitle: 'Start with muscle-building for metabolism',
+                    content: `
+                        <h3>Perfect timing, ${name}!</h3>
+                        <p>You're ready to build the muscle that will transform your metabolism! But we need to support that muscle-building with the right nutrition and recovery foundation.</p>
+                        
+                        <h3>Why This Matters:</h3>
+                        <p>After 40, we lose 3-8% of muscle mass per decade if we don't actively maintain it. Muscle is your metabolism's engine—the more you have, the more calories you burn at rest. But you can't build muscle without adequate protein, and you need recovery to see results.</p>
+                        
+                        <div class="timeline">
+                            <h4>Your 12-Week Transformation Roadmap:</h4>
+                            <div class="week-block">
+                                <strong>Weeks 1-2: Protein Power</strong><br>
+                                Get 1g protein per pound to fuel muscle growth and repair.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 3-4: Strength Training Foundation</strong><br>
+                                Start 2-3x weekly resistance training with proper form.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 5-6: Fiber Focus</strong><br>
+                                Support gut health and reduce inflammation for better recovery.
+                            </div>
+                            <div class="week-block">
+                                <strong>Week 7: Hydration Habits</strong><br>
+                                Optimize water intake to support muscle function and recovery.
+                            </div>
+                            <div class="week-block">
+                                <strong>Week 8: Batch Cooking Mastery</strong><br>
+                                Prep protein-rich meals to consistently fuel your training.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 9-10: Sleep Optimization</strong><br>
+                                Sleep is when muscle grows—prioritize recovery.
+                            </div>
+                            <div class="week-block">
+                                <strong>Weeks 11-12: Stress Management & Advanced Training</strong><br>
+                                Lower cortisol while progressing your strength program.
+                            </div>
+                        </div>
+                        
+                        <h3>Your Quick Wins:</h3>
+                        <ul>
+                            <li>Schedule 3 strength sessions per week (non-negotiable!)</li>
+                            <li>Focus on compound movements: squats, deadlifts, presses</li>
+                            <li>Eat protein within 2 hours post-workout</li>
+                            <li>Progressive overload: increase weight/reps each week</li>
+                        </ul>
+                        
+                        <p><strong>Ready to build a metabolism-boosting machine?</strong> Strength training is the most powerful tool for midlife metabolism transformation. Let's do this!</p>
+                    `
+                }
+            };
+
+            document.getElementById('resultTitle').textContent = results[type].title;
+            document.getElementById('resultSubtitle').textContent = results[type].subtitle;
+            document.getElementById('resultContent').innerHTML = results[type].content;
+            document.querySelector('.result').classList.add('active');
+        }
+
+        updateProgress();
+        updateButtons();
+    </script>
+</body>
+</html>
